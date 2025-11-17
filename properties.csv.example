@@ -1,0 +1,6 @@
+title,description,location,images,total_value,token_price,total_tokens,available_tokens,expected_yield,property_type,status,features,seller_address,owner_id
+Luxury Downtown Apartment,Modern 2-bedroom apartment in the heart of downtown with stunning city views,New York NY,https://example.com/image1.jpg,https://example.com/image2.jpg,500000,50.00,10000,10000,8.5,residential,active,Swimming Pool,Gym,Parking,0x1234567890123456789012345678901234567890,
+Commercial Office Space,Prime office space in business district with high foot traffic,San Francisco CA,https://example.com/office1.jpg,1200000,120.00,10000,10000,12.0,commercial,active,High Ceilings,Modern HVAC,0x2345678901234567890123456789012345678901,
+Industrial Warehouse,Spacious warehouse facility with loading docks and office space,Chicago IL,https://example.com/warehouse1.jpg,800000,80.00,10000,10000,10.0,industrial,coming_soon,Loading Docks,Office Space,High Ceilings,0x3456789012345678901234567890123456789012,
+
+

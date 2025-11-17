@@ -1,0 +1,237 @@
+# =====================================================
+# LandLedger .gitignore
+# =====================================================
+
+# =====================================================
+# Dependencies
+# =====================================================
+node_modules/
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# =====================================================
+# Environment Variables & Secrets
+# =====================================================
+.env
+.env*.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# Database credentials (if stored separately)
+*.db
+*.sqlite
+*.sqlite3
+
+# =====================================================
+# Next.js Build Output
+# =====================================================
+.next/
+out/
+build/
+dist/
+
+# =====================================================
+# Testing
+# =====================================================
+coverage/
+.nyc_output/
+*.lcov
+
+# =====================================================
+# Logs
+# =====================================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =====================================================
+# OS Files
+# =====================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =====================================================
+# IDE & Editor Files
+# =====================================================
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# IntelliJ IDEA / WebStorm / PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# =====================================================
+# TypeScript
+# =====================================================
+*.tsbuildinfo
+next-env.d.ts
+
+# =====================================================
+# Hardhat / Blockchain
+# =====================================================
+cache/
+artifacts/
+typechain/
+typechain-types/
+coverage/
+coverage.json
+*.cache
+
+# Hardhat files
+hardhat.config.cjs.local
+.env.hardhat
+
+# =====================================================
+# Database
+# =====================================================
+# PostgreSQL
+*.sql.backup
+*.sql.gz
+*.dump
+pgdata/
+postgres-data/
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# =====================================================
+# Uploads & User Content
+# =====================================================
+uploads/
+public/uploads/
+public/kyc-documents/
+kyc-documents/
+
+# =====================================================
+# Temporary Files
+# =====================================================
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+*.swo
+*~
+
+# =====================================================
+# Package Manager Files
+# =====================================================
+# npm
+package-lock.json
+# Uncomment if you want to ignore package-lock.json
+# (Not recommended for production projects)
+
+# yarn
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# pnpm
+.pnpm-debug.log*
+
+# =====================================================
+# Misc
+# =====================================================
+# Library folder (if contains sensitive data)
+Library/Preferences/hardhat-nodejs/vars.json
+
+# Local development files
+.local/
+local/
+
+# Debug
+.vscode-test/
+
+# =====================================================
+# AI Valuation Service (Python)
+# =====================================================
+ai-valuation/venv/
+ai-valuation/__pycache__/
+ai-valuation/*.pyc
+ai-valuation/.env
+ai-valuation/*.log
+
+# =====================================================
+# Optional: Keep these if needed
+# =====================================================
+# Uncomment if you want to track these:
+# !.env.example
+# !.gitkeep
+
