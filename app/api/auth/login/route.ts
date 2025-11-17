@@ -17,8 +17,50 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Fetch user from database by email
-    const result = await query(
+    // Step 1: Fetch only password_hash and id for verification (optimized query)
+    const authResult = await query(
+      `SELECT id, password_hash FROM "user" WHERE email = $1`,
+      [email]
+    )
+
+    if (authResult.rows.length === 0) {
+      return NextResponse.json(
+        { error: 'Invalid email or password' },
+        { status: 401 }
+      )
+    }
+
+    const { id: userId, password_hash } = authResult.rows[0]
+
+    // Check if password_hash exists
+    if (!password_hash) {
+      return NextResponse.json(
+        { error: 'Account not properly configured. Please contact support.' },
+        { status: 401 }
+      )
+    }
+
+    // Step 2: Verify password using bcrypt comparison
+    console.log('🔐 Verifying password for:', email)
+    console.log('   Password hash exists:', !!password_hash)
+    console.log('   Password hash length:', password_hash?.length || 0)
+    
+    const isPasswordValid = await comparePassword(password, password_hash)
+    
+    console.log('   Password valid:', isPasswordValid)
+    
+    if (!isPasswordValid) {
+      console.log('❌ Password verification failed for:', email)
+      return NextResponse.json(
+        { error: 'Invalid email or password' },
+        { status: 401 }
+      )
+    }
+    
+    console.log('✅ Password verified successfully for:', email)
+
+    // Step 3: Password is valid, now fetch full user data
+    const userResult = await query(
       `SELECT 
         id,
         email,
@@ -34,31 +76,13 @@ export async function POST(request: NextRequest) {
         user_role,
         kyc_status,
         is_admin,
-        password_hash,
         created_at
       FROM "user"
-      WHERE email = $1`,
-      [email]
+      WHERE id = $1`,
+      [userId]
     )
 
-    if (result.rows.length === 0) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      )
-    }
-
-    const userData = result.rows[0]
-
-    // Verify password
-    const isPasswordValid = await comparePassword(password, userData.password_hash)
-    
-    if (!isPasswordValid) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      )
-    }
+    const userData = userResult.rows[0]
 
     // Transform the data to match the expected format
     const user: User = {

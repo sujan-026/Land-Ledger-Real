@@ -17,7 +17,9 @@ import {
   Plus,
   Building,
   DollarSign,
-  Loader2
+  Loader2,
+  Activity,
+  Zap
 } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
 import { Property, TradeOrder } from '@/types'
@@ -48,6 +50,11 @@ export default function TradePage() {
   const [error, setError] = useState<string | null>(null)
   const [openOrders, setOpenOrders] = useState<TradeOrder[]>([])
   const [filledTrades, setFilledTrades] = useState<TradeOrder[]>([])
+  
+  // Live simulation tracking
+  const [liveSimulation, setLiveSimulation] = useState<any>(null)
+  const [liveTrades, setLiveTrades] = useState<any[]>([])
+  const [isSimulationRunning, setIsSimulationRunning] = useState(false)
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -113,6 +120,85 @@ export default function TradePage() {
     }
 
     fetchAll()
+  }, [isAuthenticated, authLoading])
+
+  // Check for active simulation
+  useEffect(() => {
+    if (!isAuthenticated || authLoading) return
+
+    const checkSimulation = async () => {
+      try {
+        const token = localStorage.getItem('auth_token')
+        const headers: HeadersInit = {
+          'Content-Type': 'application/json',
+        }
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`
+        }
+
+        const response = await fetch('/api/admin/trading-simulation', { headers })
+        if (response.ok) {
+          const data = await response.json()
+          setIsSimulationRunning(data.isRunning)
+        }
+      } catch (error) {
+        console.error('Error checking simulation status:', error)
+      }
+    }
+
+    checkSimulation()
+    const interval = setInterval(checkSimulation, 3000) // Check every 3 seconds
+
+    return () => clearInterval(interval)
+  }, [isAuthenticated, authLoading])
+
+  // Poll for live simulation activity
+  useEffect(() => {
+    if (!isAuthenticated || authLoading) return
+
+    const checkLiveSimulation = async () => {
+      try {
+        const token = localStorage.getItem('auth_token')
+        const headers: HeadersInit = {
+          'Content-Type': 'application/json',
+        }
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`
+        }
+
+        const response = await fetch('/api/admin/trading-simulation?limit=1', { headers })
+        if (response.ok) {
+          const data = await response.json()
+          if (data.sessions && data.sessions.length > 0) {
+            const latestSession = data.sessions[0]
+            
+            if (latestSession.status === 'running') {
+              setLiveSimulation(latestSession)
+              
+              // Fetch detailed session status
+              const detailResponse = await fetch(`/api/admin/trading-simulation/${latestSession.id}`, { headers })
+              if (detailResponse.ok) {
+                const detailData = await detailResponse.json()
+                setLiveTrades(detailData.session.recentTrades || [])
+              }
+            } else {
+              setLiveSimulation(null)
+              setLiveTrades([])
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error checking for live simulation:', error)
+      }
+    }
+
+    // Check immediately
+    checkLiveSimulation()
+
+    // Poll every 3 seconds
+    const interval = setInterval(checkLiveSimulation, 3000)
+
+    return () => clearInterval(interval)
   }, [isAuthenticated, authLoading])
 
   const {
@@ -290,7 +376,15 @@ export default function TradePage() {
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">Trading Desk</h1>
+            <div className="flex items-center gap-3 mb-4">
+              <h1 className="text-3xl md:text-4xl font-bold">Trading Desk</h1>
+              {isSimulationRunning && (
+                <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700 flex items-center animate-pulse">
+                  <Activity className="h-4 w-4 mr-1" />
+                  Live Trading Active
+                </span>
+              )}
+            </div>
             <p className="text-muted-foreground text-lg">
               Trade property tokens on the secondary market.
             </p>
@@ -417,6 +511,63 @@ export default function TradePage() {
           </Dialog>
         </div>
 
+        {/* Live Simulation Banner */}
+        {liveSimulation && (
+          <div className="mb-6 p-4 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg shadow-lg animate-pulse">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <div className="h-3 w-3 bg-white rounded-full animate-ping absolute"></div>
+                  <div className="h-3 w-3 bg-white rounded-full relative"></div>
+                </div>
+                <div>
+                  <div className="font-bold text-lg">🔴 LIVE TRADING SESSION</div>
+                  <div className="text-sm opacity-90">
+                    AI-powered bot traders are currently active on the market
+                  </div>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="font-mono text-2xl font-bold">{liveTrades.length}</div>
+                <div className="text-xs opacity-90">Live Trades</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Live Simulation Banner */}
+        {isSimulationRunning && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-6"
+          >
+            <Card className="border-2 border-green-500 bg-gradient-to-r from-green-50 to-blue-50">
+              <CardContent className="py-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-full bg-green-100 animate-pulse">
+                      <Zap className="h-6 w-6 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg text-green-900">Trading Simulation In Progress</h3>
+                      <p className="text-sm text-green-700">
+                        Bot traders are actively buying and selling properties. Your orders may be filled soon!
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-green-600 animate-pulse">
+                      <Activity className="h-8 w-8 mx-auto" />
+                    </div>
+                    <div className="text-xs text-green-700 mt-1">Active</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Market Overview */}
           <div className="lg:col-span-2">
@@ -523,11 +674,76 @@ export default function TradePage() {
               </CardContent>
             </Card>
 
+            {/* Live Bot Trades (during simulation) */}
+            {liveSimulation && liveTrades.length > 0 && (
+              <Card className="mb-8 border-2 border-green-500">
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <CardTitle className="text-green-700">Live Bot Trading Activity</CardTitle>
+                  </div>
+                  <CardDescription>Real-time simulated trades happening now</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                    {liveTrades.slice(0, 10).map((trade, index) => (
+                      <div 
+                        key={trade.id} 
+                        className="flex items-center justify-between p-3 border rounded-lg bg-gradient-to-r from-green-50 to-blue-50 animate-fade-in"
+                        style={{ animationDelay: `${index * 0.1}s` }}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <div className={`p-2 rounded-full ${
+                            trade.type === 'buy' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+                          }`}>
+                            {trade.type === 'buy' ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                          </div>
+                          <div className="flex-1">
+                            <div className="font-medium text-sm">
+                              {trade.traderName}
+                            </div>
+                            <div className="text-xs text-muted-foreground line-clamp-1">
+                              {trade.propertyTitle}
+                            </div>
+                            {trade.reasoning && (
+                              <div className="text-xs text-blue-600 italic mt-1 line-clamp-1">
+                                {trade.reasoning}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-medium text-sm">
+                            {trade.type === 'buy' ? 'BOUGHT' : 'SOLD'} {Number(trade.tokens).toFixed(0)}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            @ {formatCurrency(Number(trade.pricePerToken))}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Recent Trades */}
             <Card>
               <CardHeader>
-                <CardTitle>Recent Trades</CardTitle>
-                <CardDescription>Latest completed transactions</CardDescription>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      Recent Trades
+                      {isSimulationRunning && (
+                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 flex items-center">
+                          <Activity className="h-3 w-3 mr-1 animate-pulse" />
+                          Live
+                        </span>
+                      )}
+                    </CardTitle>
+                    <CardDescription>Latest completed transactions</CardDescription>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
